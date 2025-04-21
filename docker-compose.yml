@@ -1,0 +1,129 @@
+# ============================================================
+# KAI Mind Docker Compose - Development Environment
+#
+# Usage:
+#   docker compose up -d          # Start services
+#   docker compose down           # Stop services
+#   docker compose logs -f        # View logs
+#   docker compose exec kai-mind bash  # Enter container shell
+#
+# Volume Strategy:
+#   - Named volumes for directories (uploads/, config/, etc.)
+#   - Data files (DB, FAISS) stored in container, persist across restarts
+#   - Use 'docker compose down -v' to remove volumes (data loss!)
+# ============================================================
+
+# Project name (overrides folder name)
+name: kai-mind
+
+services:
+  kai-mind:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kai-mind-dev
+
+    # Port mapping: host:container
+    ports:
+      - "3333:3333"
+
+    # Environment variables from .env file
+    env_file:
+      - .env
+
+    # Additional environment overrides for development
+    environment:
+      - FLASK_ENV=development
+      # Connect to host machine's Ollama (if running locally)
+      - OLLAMA_LOCAL_BASE_URL=http://host.docker.internal:11434
+
+    # Volume mounts for data persistence
+    volumes:
+      # === Persistent data (DB, FAISS index) ===
+      # This volume stores: resultDB.db, kb_index.faiss, kb_texts.pkl, kb_metadata.json
+      # Entrypoint creates symlinks from /app/*.db to /app/persistent_data/
+      - kai-persistent-data:/app/persistent_data
+
+      # === Directory volumes (recommended for Docker) ===
+      # User uploads
+      - kai-uploads:/app/uploads
+
+      # Analysis output directories
+      - kai-output-clustered:/app/excel_result_Clustered
+      - kai-output-unclustered:/app/excel_result_Unclustered
+
+      # Configuration files
+      - kai-config:/app/config
+
+      # Chat history
+      - kai-chat:/app/chat_history
+
+      # Backup directory
+      - kai-backup:/app/backup
+
+      # Logs
+      - kai-logs:/app/logs
+
+      # Risk sentences data
+      - kai-sentences:/app/data/sentences
+
+      # Storage address config
+      - kai-storage:/app/StorageAddress
+
+      # === External sync folder (optional) ===
+      # Uncomment and modify to enable sync to host directory
+      # The path inside container (/app/external_sync) can be used as "同步路徑"
+      # Example for macOS:
+      # - /Users/YOUR_USERNAME/OneDrive/KAI_Sync:/app/external_sync
+      # Example for Windows:
+      # - C:/Users/YOUR_USERNAME/OneDrive/KAI_Sync:/app/external_sync
+
+      # === Bind mounts for data files (development only) ===
+      # Uncomment these for local development to persist DB and KB files
+      # - ./resultDB.db:/app/resultDB.db
+      # - ./kb_index.faiss:/app/kb_index.faiss
+      # - ./kb_texts.pkl:/app/kb_texts.pkl
+      # - ./kb_metadata.json:/app/kb_metadata.json
+
+    # Development mode: Use Flask built-in server with debug
+    command: ["python", "Analysis.py"]
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Network configuration
+    networks:
+      - kai-network
+
+    # Extra hosts for macOS/Windows Docker Desktop
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# Named volumes for data persistence
+volumes:
+  kai-persistent-data:
+    name: kai-mind-persistent-data
+  kai-uploads:
+    name: kai-mind-uploads
+  kai-output-clustered:
+    name: kai-mind-output-clustered
+  kai-output-unclustered:
+    name: kai-mind-output-unclustered
+  kai-config:
+    name: kai-mind-config
+  kai-chat:
+    name: kai-mind-chat
+  kai-backup:
+    name: kai-mind-backup
+  kai-logs:
+    name: kai-mind-logs
+  kai-sentences:
+    name: kai-mind-sentences
+  kai-storage:
+    name: kai-mind-storage
+
+# Network definition
+networks:
+  kai-network:
+    name: kai-mind-network
+    driver: bridge

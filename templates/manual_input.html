@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}語意比對語句管理{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manual_input.css') }}">
+{% endblock %}
+
+{% block page_shell_class %}manual-panel{% endblock %}
+
+{% block content %}
+<header class="dashboard-header">
+  <div class="header-content">
+    <div class="header-titles">
+      <span class="badge-pill">Prompt Library</span>
+      <h1 class="page-title">語意比對語句管理</h1>
+      <p class="page-desc">維護常見語句，協助 AI 更精準判斷高風險、升級或多人受影響的情境。</p>
+    </div>
+  </div>
+</header>
+
+<div class="control-bar-container">
+  <div class="control-bar glass-morphism">
+    <div class="sync-status-row">
+      <span class="status-dot connected pulse"></span>
+      <span class="sync-eyebrow connected">語句資料庫已載入</span>
+    </div>
+    <div class="divider-vertical"></div>
+    <a href="#sentenceForm" class="btn btn-ghost">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      <span>新增語句</span>
+    </a>
+    <a href="#existingSentences" class="btn btn-ghost">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+      </svg>
+      <span>檢視清單</span>
+    </a>
+  </div>
+</div>
+
+<div class="content-grid">
+  <section class="glass-card manual-guide">
+    <div class="card-header">
+      <div class="icon-box"><i class="fas fa-lightbulb"></i></div>
+      <h3>使用建議</h3>
+    </div>
+    <ul>
+      <li>描述盡量具體，包含系統名稱、影響範圍與症狀。</li>
+      <li>多提供不同部門或角色的說法，能提升辨識率。</li>
+      <li>語句會用於嚴重性、升級與多人影響等分數計算。</li>
+    </ul>
+  </section>
+
+  <section class="glass-card manual-form">
+    <div class="card-header">
+      <div class="icon-box"><i class="fas fa-pen"></i></div>
+      <h3>新增語句</h3>
+    </div>
+    <form id="sentenceForm">
+      <div class="form-group">
+        <label for="sentenceText" class="form-label">輸入語句 <span class="text-muted">(English)</span></label>
+        <div class="input-group-ios">
+          <input type="text" id="sentenceText" class="form-control ios-input"
+            placeholder="例如: System is down, unable to login..." required>
+        </div>
+        <small class="form-text text-muted">系統會自動移除多餘空白與引號，使用逗號可一次新增多句。</small>
+      </div>
+      <div class="form-group">
+        <label for="sentenceTag" class="form-label">選擇分類</label>
+        <select id="sentenceTag" class="form-select ios-select">
+          <option value="high_risk">高風險 (High Risk)</option>
+          <option value="escalate">升級 (Escalate)</option>
+          <option value="multi_user">影響多人 (Multi-User)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary-pill w-100">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        儲存語句
+      </button>
+    </form>
+  </section>
+</div>
+
+<section class="glass-card manual-list">
+  <div class="list-header">
+    <div class="list-title-group">
+      <div class="icon-box icon-box-blue">
+        <i class="fas fa-database"></i>
+      </div>
+      <div>
+        <h3>現有語句庫</h3>
+        <p class="list-subtitle">已收錄的風險關鍵字與語句</p>
+      </div>
+    </div>
+    <button id="existingListToggle" class="btn-secondary-pill toggle-pill" type="button" aria-expanded="true">
+      <i id="existingListArrow" class="fas fa-chevron-down"></i>
+      <span>展開 / 收合</span>
+    </button>
+  </div>
+
+  <div id="existingListBody" class="manual-list-body">
+    <div id="existingSentences" class="row g-4 mt-2">
+      <!-- JS will render cards here -->
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block after_app_shell %}
+<div class="modal fade dark-aware-modal" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:24px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="editModalLabel">編輯語句</h5>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTag">
+        <input type="hidden" id="editOldText">
+        <div class="form-group">
+          <label for="editNewText" class="form-label">新的語句</label>
+          <input type="text" class="ios-input w-100" id="editNewText" placeholder="輸入新的語句內容...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="saveEditBtn">儲存變更</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/manual_input.js') }}"></script>
+{% endblock %}

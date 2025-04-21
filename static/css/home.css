@@ -1,0 +1,375 @@
+/**
+ * KAI Mind - Home Page Styles
+ * iOS Liquid Glass Design System
+ *
+ * Design References:
+ * - Apple iOS 26 Liquid Glass Guidelines
+ * - CSS-Tricks: Getting Clarity on Apple's Liquid Glass
+ * - DEV Community: Apple's Liquid Glass Revolution
+ */
+
+/* ==================== CSS Variables ==================== */
+:root {
+    /* Background */
+    --bg-base: #F5F5F7;
+    --bg-orb-blue: rgba(0, 122, 255, 0.12);
+    --bg-orb-green: rgba(52, 199, 89, 0.10);
+    --bg-orb-pink: rgba(255, 45, 85, 0.08);
+
+    /* Glass Effect */
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.85);
+    --glass-blur: blur(40px);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --glass-shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.12);
+    --glass-inner-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.8);
+
+    /* Typography */
+    --text-primary: #1D1D1F;
+    --text-secondary: #86868B;
+    --text-tertiary: #AEAEB2;
+
+    /* Brand Colors */
+    --brand-blue: #007AFF;
+    --brand-blue-light: rgba(0, 122, 255, 0.1);
+
+    /* Status Colors */
+    --status-online: #34C759;
+    --status-warning: #FF9F0A;
+    --status-offline: #FF3B30;
+
+    /* Spacing & Radius */
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --radius-pill: 100px;
+
+    /* Transitions */
+    --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==================== Base Reset ==================== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==================== Liquid Blobs Background ==================== */
+.liquid-blobs {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: blur(140px);
+}
+
+.liquid-blob {
+    width: max(240px, 28vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.3s ease-out;
+}
+
+.liquid-blob:nth-of-type(1) { background: #2ac9de; opacity: 0.6; }
+.liquid-blob:nth-of-type(2) { background: #f087f4; opacity: 0.6; }
+.liquid-blob:nth-of-type(3) { background: #5dd9e8; opacity: 0.5; }
+.liquid-blob:nth-of-type(4) { background: #e0f7fa; opacity: 0.4; }
+.liquid-blob:nth-of-type(5) { background: #9bb8eb; opacity: 0.5; }
+.liquid-blob:nth-of-type(6) { background: #c79fec; opacity: 0.5; }
+.liquid-blob:nth-of-type(7) { background: #74b5e0; opacity: 0.5; }
+
+/* ==================== Main Container ==================== */
+.home-container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+/* ==================== Glass Card ==================== */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow), var(--glass-inner-highlight);
+    transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--glass-shadow-hover), var(--glass-inner-highlight);
+}
+
+.home-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 48px 40px;
+    text-align: center;
+    animation: card-appear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes card-appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ==================== Brand Section ==================== */
+.brand-section {
+    margin-bottom: 32px;
+}
+
+/* Logo Container */
+.logo-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.logo-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-blue);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 24px rgba(0, 122, 255, 0.25);
+    position: relative;
+    z-index: 1;
+}
+
+.logo-icon i {
+    font-size: 36px;
+    color: #fff;
+}
+
+.logo-glow {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: var(--brand-blue);
+    border-radius: var(--radius-lg);
+    filter: blur(30px);
+    opacity: 0.3;
+    z-index: 0;
+    animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.05); opacity: 0.4; }
+}
+
+/* Brand Typography */
+.brand-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+.brand-subtitle {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--brand-blue);
+    margin-bottom: 4px;
+}
+
+.brand-description {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+/* ==================== Divider ==================== */
+.section-divider {
+    width: 60px;
+    height: 3px;
+    background: var(--brand-blue);
+    border-radius: var(--radius-pill);
+    margin: 0 auto 32px;
+    opacity: 0.4;
+}
+
+/* ==================== Action Section ==================== */
+.action-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Enter Button */
+.enter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 40px;
+    background: var(--brand-blue);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+    transition: all var(--transition-smooth);
+}
+
+.enter-button:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 28px rgba(0, 122, 255, 0.5);
+}
+
+.enter-button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.button-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform var(--transition-smooth);
+}
+
+.enter-button:hover .button-icon {
+    transform: translateX(4px);
+}
+
+/* Quick Status Indicator */
+.quick-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+    transition: background var(--transition-smooth);
+}
+
+.status-dot.online {
+    background: var(--status-online);
+    box-shadow: 0 0 8px var(--status-online);
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.status-dot.warning {
+    background: var(--status-warning);
+}
+
+.status-dot.offline {
+    background: var(--status-offline);
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.status-text {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* ==================== Footer Section ==================== */
+.footer-section {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.separator {
+    opacity: 0.3;
+}
+
+/* ==================== Responsive Design ==================== */
+@media (max-width: 480px) {
+    .home-card {
+        padding: 36px 28px;
+        margin: 16px;
+    }
+
+    .logo-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .logo-icon i {
+        font-size: 28px;
+    }
+
+    .brand-title {
+        font-size: 2rem;
+    }
+
+    .enter-button {
+        padding: 14px 32px;
+        font-size: 1rem;
+    }
+}
+
+/* ==================== Reduced Motion ==================== */
+@media (prefers-reduced-motion: reduce) {
+    .ambient-orb,
+    .logo-glow,
+    .status-dot.online {
+        animation: none;
+    }
+
+    .glass-card,
+    .enter-button {
+        transition: none;
+    }
+}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}KAI Mind - 分析結果{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/result.css') }}">
+{% endblock %}
+
+{% block page_shell_class %}result-panel{% endblock %}
+
+{% block content %}
+<header class="dashboard-header">
+  <div class="header-content">
+    <div class="header-titles">
+      <span class="badge-pill">Results Overview</span>
+      <h1 class="page-title">分析結果報告</h1>
+      <p class="page-desc">即時篩選並檢視詳細指標。</p>
+    </div>
+  </div>
+</header>
+
+<div class="control-bar-container">
+  <div class="control-bar glass-morphism">
+    <div class="filter-wrapper">
+      <label for="filterRange" class="filter-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </label>
+      <div class="select-wrapper">
+        <select id="filterRange" class="custom-select">
+          <option value="all">全部時間</option>
+          <option value="0" selected>只顯示今天</option>
+          <option value="1">最近 1 天</option>
+          <option value="3">最近 3 天</option>
+          <option value="7">最近 7 天</option>
+          <option value="30">最近 30 天</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider-vertical"></div>
+
+    <button id="clearFilterBtn" class="btn btn-ghost">
+      <span>清除篩選</span>
+    </button>
+
+    <div class="divider-vertical"></div>
+
+    {% if config.CLOUD_SYNC_URL %}
+    <a href="{{ config.CLOUD_SYNC_URL }}"
+      target="_blank" class="btn btn-ghost btn-cloud-sync" style="color: var(--primary-color); font-weight: 600;">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+      <span>雲端報表</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div id="filterLoading" class="state-loading" style="display:none;">
+  <div class="loader-spinner"></div>
+  <p>正在同步數據...</p>
+</div>
+
+<section class="result-stream">
+  <div id="resultCards" class="cards-grid"></div>
+
+  <div class="load-more-container">
+    <button id="loadMoreBtn" class="btn btn-soft">載入更多紀錄</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+<script src="{{ url_for('static', filename='charts/resultViz.js') }}"></script>
+{% endblock %}

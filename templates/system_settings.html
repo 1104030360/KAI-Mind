@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block title %}系統設定{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/system_settings.css') }}?v=10">
+{% endblock %}
+
+{% block page_shell_class %}settings-panel{% endblock %}
+
+{% block content %}
+<header class="dashboard-header">
+  <div class="header-content">
+    <div class="header-titles">
+      <span class="badge-pill">Settings</span>
+      <h1 class="page-title">系統設定</h1>
+      <p class="page-desc">調整權重配置、風險語句與 AI 模型設定，優化分析結果的準確度。</p>
+    </div>
+  </div>
+</header>
+
+<div class="control-bar-container">
+  <nav class="settings-tab-bar">
+    <div class="tab-bar-track">
+      <div class="tab-bar-indicator"></div>
+      <a href="#section-overall" class="tab-item active" data-index="0">
+        <i class="bi bi-sliders"></i>
+        <span>總體權重</span>
+      </a>
+      <a href="#section-risk" class="tab-item" data-index="1">
+        <i class="bi bi-gear-wide-connected"></i>
+        <span>細項權重</span>
+      </a>
+      <a href="#section-sentences" class="tab-item" data-index="2">
+        <i class="bi bi-file-text"></i>
+        <span>風險語句</span>
+      </a>
+      <a href="#section-ai" class="tab-item" data-index="3">
+        <i class="bi bi-robot"></i>
+        <span>AI 模型</span>
+      </a>
+    </div>
+  </nav>
+</div>
+
+<div class="settings-content">
+
+    <!-- Section 1: 總體權重 -->
+    <section id="section-overall" class="settings-section">
+      <div class="section-header-card">
+        <h3>總體權重配置</h3>
+        <p>控制嚴重性與頻率在最終影響分數中的比重（總和必須為 1.0）</p>
+      </div>
+
+      <div class="ios-card">
+        <form id="overallWeightsForm">
+          <div class="ios-list-group">
+            <div class="list-row">
+              <div class="row-label">
+                <label for="severityWeight">嚴重性權重 (Severity)</label>
+                <span class="row-desc">影響問題嚴重程度的權重</span>
+              </div>
+              <div class="row-control">
+                <input type="number" class="ios-input" id="severityWeight" min="0" max="1" step="0.01" value="0.6">
+              </div>
+            </div>
+            <div class="list-row">
+              <div class="row-label">
+                <label for="frequencyWeight">頻率權重 (Frequency)</label>
+                <span class="row-desc">影響問題發生頻率的權重</span>
+              </div>
+              <div class="row-control">
+                <input type="number" class="ios-input" id="frequencyWeight" min="0" max="1" step="0.01" value="0.4">
+              </div>
+            </div>
+            <div class="list-row summary-row">
+              <div class="row-label">權重總和</div>
+              <div class="row-value" id="weightSumDisplay">
+                <span id="weightSumValue">1.00</span>
+                <i class="bi bi-check-circle-fill text-success" id="weightSumIcon"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3" id="weightAlert" style="display:none;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span id="weightAlertText"></span>
+          </div>
+
+          <div class="card-footer-action">
+            <button type="submit" class="ios-btn-primary">儲存變更</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Section 2: 細項權重 -->
+    <section id="section-risk" class="settings-section">
+      <div class="section-header-card">
+        <h3>細項權重配置</h3>
+        <p>調整風險評估各項指標的權重（所有權重必須大於 0）</p>
+      </div>
+
+      <form id="riskWeightsForm">
+        <div class="risk-weights-grid">
+          <!-- Severity Card -->
+          <div class="risk-weight-card">
+            <div class="risk-card-header">
+              <div class="header-icon-bg severity-bg">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+              <div class="header-text">
+                <h3>嚴重性指標</h3>
+                <p>Severity Indicators</p>
+              </div>
+            </div>
+            <div class="risk-list-group">
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">高風險關鍵字</span>
+                  <span class="item-subtitle">Keyword Match</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="keywordWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="keywordWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="keywordWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">多用戶影響</span>
+                  <span class="item-subtitle">Multi-User Impact</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="multiUserWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="multiUserWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="multiUserWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">升級需求</span>
+                  <span class="item-subtitle">Escalation Required</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="escalationWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="escalationWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="escalationWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frequency Card -->
+          <div class="risk-weight-card">
+            <div class="risk-card-header">
+              <div class="header-icon-bg frequency-bg">
+                <i class="bi bi-arrow-repeat"></i>
+              </div>
+              <div class="header-text">
+                <h3>頻率指標</h3>
+                <p>Frequency Indicators</p>
+              </div>
+            </div>
+            <div class="risk-list-group">
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">配置項目 (CI)</span>
+                  <span class="item-subtitle">Config Item</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="configItemWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="configItemWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="configItemWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">角色元件</span>
+                  <span class="item-subtitle">Role Component</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="roleComponentWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="roleComponentWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="roleComponentWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="risk-list-item">
+                <div class="item-info">
+                  <span class="item-title">時間聚類</span>
+                  <span class="item-subtitle">Time Cluster</span>
+                </div>
+                <div class="stepper-control">
+                  <button type="button" class="stepper-btn minus" data-target="timeClusterWeight">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <div class="value-display">
+                    <input type="number" id="timeClusterWeight" class="weight-input" step="0.1" min="0.1" max="10">
+                  </div>
+                  <button type="button" class="stepper-btn plus" data-target="timeClusterWeight">
+                    <i class="bi bi-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 text-end">
+          <button type="submit" class="ios-btn-primary">儲存細項設定</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Section 3: 風險語句 -->
+    <section id="section-sentences" class="settings-section">
+      <div class="section-header-card">
+        <h3>風險語句庫</h3>
+        <p>管理用於風險偵測的關鍵語句</p>
+      </div>
+
+      <div class="ios-card">
+        <!-- Tabs -->
+        <div class="ios-segment-control mb-3">
+          <input type="radio" name="sentenceCategory" id="catHigh" value="high_risk" checked>
+          <label for="catHigh">高風險</label>
+
+          <input type="radio" name="sentenceCategory" id="catEsc" value="escalate">
+          <label for="catEsc">升級需求</label>
+
+          <input type="radio" name="sentenceCategory" id="catMulti" value="multi_user">
+          <label for="catMulti">多用戶</label>
+        </div>
+
+        <!-- Add Form -->
+        <form id="addSentenceForm" class="add-item-form">
+          <input type="text" class="ios-input" id="newSentence" placeholder="輸入新語句..." required>
+          <button type="submit" class="ios-btn-icon"><i class="bi bi-plus-lg"></i></button>
+        </form>
+
+        <!-- List -->
+        <div class="list-header">
+          <span id="sentenceListTitle">高風險語句列表</span>
+          <span class="badge-count" id="sentenceCount">0</span>
+        </div>
+        <div class="ios-scroll-list" id="sentenceList">
+          <!-- JS Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: AI 模型 -->
+    <section id="section-ai" class="settings-section">
+      <div class="section-header-card">
+        <h3>AI 模型設定</h3>
+        <p>設定 AI 摘要與建議使用的 Prompt 模板與模型</p>
+      </div>
+
+      <form id="modelMappingForm">
+        <div class="model-mapping-grid">
+          <!-- Solution Card -->
+          <div class="model-card">
+            <div class="model-card-header">
+              <div class="model-icon solution-icon">
+                <i class="bi bi-lightbulb"></i>
+              </div>
+              <div class="model-card-title">
+                <h4>Solution 生成</h4>
+                <span class="model-card-desc">問題解決方案的 AI 配置</span>
+              </div>
+            </div>
+            <div class="model-card-body">
+              <div class="form-field">
+                <label class="field-label">Prompt 模板</label>
+                <div class="select-wrapper">
+                  <select id="solutionPrompt" class="ios-select-modern"></select>
+                  <i class="bi bi-chevron-expand select-icon"></i>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="field-label">AI 模型</label>
+                <div class="select-wrapper">
+                  <select id="solutionModel" class="ios-select-modern">
+                    <option value="orca2:13b">orca2:13b (Balanced)</option>
+                    <option value="command-r7b:latest">command-r7b (Smart)</option>
+                    <option value="phi4:latest">phi4 (Latest)</option>
+                    <option value="llama3:8b">llama3:8b (Fast)</option>
+                    <option value="mistral">mistral (Standard)</option>
+                    <option value="custom">Custom...</option>
+                  </select>
+                  <i class="bi bi-chevron-expand select-icon"></i>
+                </div>
+                <input type="text" class="ios-input-modern d-none" id="solutionModelCustom" placeholder="輸入自訂模型名稱...">
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Card -->
+          <div class="model-card">
+            <div class="model-card-header">
+              <div class="model-icon summary-icon">
+                <i class="bi bi-file-earmark-text"></i>
+              </div>
+              <div class="model-card-title">
+                <h4>Summary 生成</h4>
+                <span class="model-card-desc">問題摘要的 AI 配置</span>
+              </div>
+            </div>
+            <div class="model-card-body">
+              <div class="form-field">
+                <label class="field-label">Prompt 模板</label>
+                <div class="select-wrapper">
+                  <select id="summaryPrompt" class="ios-select-modern"></select>
+                  <i class="bi bi-chevron-expand select-icon"></i>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="field-label">AI 模型</label>
+                <div class="select-wrapper">
+                  <select id="summaryModel" class="ios-select-modern">
+                    <option value="orca2:13b">orca2:13b</option>
+                    <option value="command-r7b:latest">command-r7b</option>
+                    <option value="phi4:latest">phi4</option>
+                    <option value="llama3:8b">llama3:8b</option>
+                    <option value="mistral">mistral</option>
+                    <option value="custom">Custom...</option>
+                  </select>
+                  <i class="bi bi-chevron-expand select-icon"></i>
+                </div>
+                <input type="text" class="ios-input-modern d-none" id="summaryModelCustom" placeholder="輸入自訂模型名稱...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer-action" style="margin-top: 1.25rem; margin-bottom: 0;">
+          <button type="submit" class="ios-btn-primary">儲存模型設定</button>
+        </div>
+      </form>
+
+      <div class="ios-card" style="margin-top: 2rem;">
+        <div class="card-header-text">Prompt 模板管理</div>
+        <form id="addPromptForm" class="add-prompt-form mb-3">
+          <input type="text" class="ios-input" id="newPromptName" placeholder="名稱 (e.g. Default)" required
+            style="flex:1;">
+          <input type="text" class="ios-input" id="newPromptText" placeholder="Prompt 內容..." required style="flex:2;">
+          <button type="submit" class="ios-btn-icon"><i class="bi bi-plus-lg"></i></button>
+        </form>
+        <div class="ios-scroll-list" id="promptList">
+          <!-- JS Rendered -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+{% endblock %}
+
+{% block after_app_shell %}
+<!-- Toast Container -->
+<div id="settingsToast" class="settings-toast-container">
+  <!-- JS will inject content here -->
+</div>
+
+<div class="modal fade" id="editSentenceModal" tabindex="-1" aria-labelledby="editSentenceModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:24px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="editSentenceModalLabel">編輯語句</h5>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editSentenceCategory">
+        <input type="hidden" id="editSentenceOldText">
+        <div class="form-group">
+          <label for="editSentenceNewText" class="form-label">新的語句</label>
+          <input type="text" class="ios-input w-100" id="editSentenceNewText" placeholder="輸入新的語句內容...">
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="saveSentenceEditBtn">儲存變更</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/system_settings.js') }}"></script>
+{% endblock %}

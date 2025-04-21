@@ -1,0 +1,12 @@
+{
+  "severity": {
+    "keyword": 5,
+    "multi_user": 3,
+    "escalation": 2
+  },
+  "frequency": {
+    "component_freq": 5,
+    "entity_freq": 3,
+    "time_cluster": 2
+  }
+}

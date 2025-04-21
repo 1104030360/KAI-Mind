@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}離線 GPT 聊天室{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat_ui.css') }}">
+{% endblock %}
+
+{% block page_shell_class %}chat-panel{% endblock %}
+
+{% block content %}
+<!-- Main Chat Container -->
+<div class="chat-container">
+
+  <!-- Sidebar: History & Filters -->
+  <aside class="chat-sidebar sidebar-expanded" id="chatHistorySidebar">
+    <div class="sidebar-header">
+      <!-- NEW: New Chat Button (ChatGPT Style) -->
+      <button id="newChatBtn" class="btn-new-chat" title="新增對話">
+        <i class="bi bi-plus-lg"></i>
+        <span class="btn-text">New Chat</span>
+      </button>
+
+      <button id="showHistoryBtn" class="btn-icon-only" title="收合側邊欄">
+        <i class="bi bi-layout-sidebar"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-search">
+      <div class="search-input-wrapper">
+        <i class="bi bi-search"></i>
+        <input type="text" id="historySearchInput" placeholder="搜尋對話..." />
+      </div>
+      <button class="btn-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+        <i class="bi bi-sliders"></i>
+      </button>
+    </div>
+
+    <div class="collapse" id="filterCollapse">
+      <div class="filter-panel">
+        <div class="row g-2">
+          <div class="col-6">
+            <input type="date" id="dateStartFilter" class="form-control form-control-sm" />
+          </div>
+          <div class="col-6">
+            <input type="date" id="dateEndFilter" class="form-control form-control-sm" />
+          </div>
+        </div>
+        <button id="applyFilterBtn" class="btn btn-sm btn-primary w-100 mt-2">套用篩選</button>
+      </div>
+    </div>
+
+    <div class="sidebar-list-wrapper">
+      <ul id="historyListUI" class="history-list">
+        <!-- JS will populate this -->
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="pagination-simple">
+        <button id="prevPageBtn" disabled><i class="bi bi-chevron-left"></i></button>
+        <span class="page-info">
+          <span id="currentPageNum">1</span> / <span id="totalPagesNum">1</span>
+        </span>
+        <button id="nextPageBtn"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar Resizer -->
+  <div id="sidebarResizer" class="sidebar-resizer"></div>
+
+  <!-- Main Chat Area -->
+  <main class="chat-main-area" id="chatContent">
+
+    <!-- Chat Header -->
+    <header class="chat-header-bar">
+      <div class="header-left">
+        <button id="mobileSidebarToggle" class="btn-icon-only d-md-none">
+          <i class="bi bi-list"></i>
+        </button>
+
+        <!-- NEW: Redesigned Model Selector (Gemini/ChatGPT Style) -->
+        <div class="header-info model-selector-trigger" id="modelSelectorTrigger">
+          <div class="model-info-text">
+            <h2 id="currentModelDisplay">Offline Copilot <span class="model-subtitle">· Auto</span></h2>
+            <i class="bi bi-chevron-down dropdown-arrow"></i>
+          </div>
+
+          <!-- Dropdown Menu -->
+          <div class="model-dropdown-menu" id="modelDropdown">
+            <div class="dropdown-header">選擇模型服務</div>
+            <div class="dropdown-content" id="modelDropdownContent">
+              <!-- JS will populate this -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- OLD: Hidden but kept for compatibility -->
+        <div class="provider-model-selector d-none">
+          <div class="selector-group">
+            <label class="selector-label">Provider</label>
+            <select id="providerSelect" class="provider-select">
+              <option value="auto">Auto (Fallback)</option>
+              <option value="ai_builder">AI Builder</option>
+              <option value="cloud_ollama">Cloud Ollama</option>
+              <option value="local_ollama">Local Ollama</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label class="selector-label">Model</label>
+            <select id="modelSelect" class="model-select">
+              <option value="auto">Auto-select</option>
+            </select>
+          </div>
+        </div>
+        <button id="clearChatBtn" class="btn-icon-text" title="清空當前對話">
+          <i class="bi bi-trash3"></i>
+          <span class="d-none d-sm-inline">清空</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fallback Status Bar -->
+    <div class="fallback-status-bar" id="fallbackStatusBar" style="display: none;">
+      <!-- Legacy 3-step provider display (shown when no step info) -->
+      <div class="status-timeline legacy-mode" id="legacyStatusTimeline">
+        <div class="status-step" id="step-ai_builder" data-provider="ai_builder">
+          <span class="step-icon">●</span>
+          <span class="step-label">AI Builder</span>
+        </div>
+        <div class="status-connector"></div>
+        <div class="status-step" id="step-cloud_ollama" data-provider="cloud_ollama">
+          <span class="step-icon">●</span>
+          <span class="step-label">Cloud Ollama</span>
+        </div>
+        <div class="status-connector"></div>
+        <div class="status-step" id="step-local_ollama" data-provider="local_ollama">
+          <span class="step-icon">●</span>
+          <span class="step-label">Local Ollama</span>
+        </div>
+      </div>
+
+      <!-- Multi-step collapsible container (shown when step info present) -->
+      <div class="steps-container" id="stepsContainer" style="display: none;">
+        <!-- Dynamic step rows will be inserted here by JavaScript -->
+      </div>
+
+      <div class="status-message" id="statusMessage">準備中...</div>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="chatBox" class="chat-messages">
+      <!-- Messages will appear here -->
+      <div class="empty-chat-state">
+        <div class="empty-icon"><i class="bi bi-chat-dots"></i></div>
+        <h3>歡迎使用離線助手</h3>
+        <p>請在下方輸入訊息開始對話，或從左側選擇歷史紀錄。</p>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <form id="chatForm" class="chat-input-form">
+        <div class="input-wrapper">
+          <textarea id="chatInput" rows="1" placeholder="輸入訊息..." required></textarea>
+          <button type="submit" id="submitBtn" class="btn-send">
+            <i class="bi bi-arrow-up"></i>
+          </button>
+        </div>
+      </form>
+      <div class="input-footer">
+        <small>AI 模型可能會產生錯誤訊息，請核實重要資訊。</small>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="chatToast" class="chat-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+{% endblock %}
+
+{% block after_app_shell %}
+<div class="modal fade" id="chatSuccessModal" tabindex="-1" aria-labelledby="chatSuccessLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 rounded-4 bg-dark text-light">
+      <div class="modal-body text-center p-5">
+        <div class="fs-1 mb-3"></div>
+        <h4 class="fw-bold mb-3">訊息已發送成功</h4>
+        <p class="mb-4">您已成功與離線 GPT 模型互動</p>
+        <button type="button" class="btn btn-outline-light px-4" data-bs-dismiss="modal">我知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat_ui.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}KAI Mind - 歷史紀錄{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+{% endblock %}
+
+{% block page_shell_class %}history-panel{% endblock %}
+
+{% block content %}
+<header class="dashboard-header">
+  <div class="header-content">
+    <div class="header-titles">
+      <span class="badge-pill">History</span>
+      <h1 class="page-title">歷史紀錄中心</h1>
+      <p class="page-desc">檢視過往分析結果、下載檔案或清除舊資料。</p>
+    </div>
+  </div>
+</header>
+
+{% if config.CLOUD_SYNC_URL %}
+<div class="control-bar-container">
+  <div class="control-bar glass-morphism">
+    <a href="{{ config.CLOUD_SYNC_URL }}" target="_blank" class="btn-cloud-sync-history">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+      <span>雲端報表</span>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<section class="glass-card history-guide info-banner">
+  <div class="guide-content-wrapper">
+    <div class="guide-visual">
+      <div class="icon-box-soft">
+        <i class="fas fa-cloud-upload-alt"></i>
+      </div>
+    </div>
+    <div class="info-copy">
+      <div class="status-row" id="spStatusDisplay">
+        <span id="spStatusDot" class="status-dot"></span>
+        <span id="spStatusText" class="eyebrow">同步狀態檢查中</span>
+      </div>
+      <h3 id="spStatusTitle">檢查同步狀態中...</h3>
+      <p>過去的分析結果會自動備份；若需要重新分析，可先清除舊檔再上傳最新資料。</p>
+    </div>
+  </div>
+  <div class="info-actions">
+    <button id="openClearModalBtn" class="btn btn-danger-soft" data-bs-toggle="modal" data-bs-target="#clearDataModal">
+      <i class="fas fa-eraser"></i>
+      <span>清空資料</span>
+    </button>
+  </div>
+</section>
+
+<!-- Phase 15: OneDrive Sync Status Card -->
+<section class="glass-card sync-status-card" id="syncStatusCard">
+  <div class="sync-status-content">
+    <div class="sync-status-icon">
+      <i class="fas fa-sync-alt"></i>
+    </div>
+    <div class="sync-status-info">
+      <div class="sync-status-header">
+        <h4>OneDrive 同步狀態</h4>
+        <span class="sync-badge" id="syncBadge">
+          <span id="syncPendingCount">0</span> 筆待同步
+        </span>
+      </div>
+      <div class="sync-status-details">
+        <div class="sync-stat">
+          <span class="stat-label">待同步</span>
+          <span class="stat-value pending" id="syncPending">0</span>
+        </div>
+        <div class="sync-stat">
+          <span class="stat-label">已同步</span>
+          <span class="stat-value synced" id="syncSynced">0</span>
+        </div>
+        <div class="sync-stat">
+          <span class="stat-label">總計</span>
+          <span class="stat-value total" id="syncTotal">0</span>
+        </div>
+      </div>
+      <div class="sync-path" id="syncPath">
+        <i class="fas fa-folder-open"></i>
+        <span id="syncPathText">未設定同步路徑</span>
+      </div>
+    </div>
+    <div class="sync-actions">
+      <button id="exportToOnedriveBtn" class="btn btn-primary-soft" title="匯出所有資料到 OneDrive Excel">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <span>匯出到 OneDrive</span>
+      </button>
+      <button id="rebuildFromJsonBtn" class="btn btn-secondary-soft" title="從 json_data 重建資料庫">
+        <i class="fas fa-database"></i>
+        <span>重建資料庫</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="glass-card history-container history-shell" id="history">
+  <div class="history-header">
+    <div class="header-title">
+      <p class="eyebrow">Records</p>
+      <h3 id="historytitle">歷史紀錄</h3>
+      <span class="header-subtitle">檢視與管理您的分析檔案</span>
+    </div>
+    <div class="header-meta">
+      <span id="pageInfo" class="page-badge"></span>
+    </div>
+  </div>
+
+  <div id="no-history-msg" class="empty-state-styled" style="display:none;">
+    <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+    <h4>目前沒有歷史紀錄</h4>
+    <p>上傳新的 Excel 檔案後，分析結果將會顯示在這裡。</p>
+    <a href="/" class="btn btn-sm btn-primary">前往上傳</a>
+  </div>
+
+  <div id="historyList" class="history-list-layout"></div>
+
+  <div class="pagination-wrapper">
+    <div class="pagination-info">
+      <span class="page-note">滑動瀏覽更多紀錄</span>
+    </div>
+    <div class="pagination-actions">
+      <button id="prevPageBtn" class="btn-icon-text" disabled>
+        <i class="fas fa-chevron-left"></i> 上一頁
+      </button>
+      <button id="nextPageBtn" class="btn-icon-text">
+        下一頁 <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block after_app_shell %}
+<div id="toast" class="toast" style="display: none;">
+  分析完成！
+  <button id="copyResult" style="margin-top: 10px;">複製結果</button>
+</div>
+
+<!-- Clear Data Modal (Selection) -->
+<div class="modal fade" id="clearDataModal" tabindex="-1" aria-labelledby="clearDataModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:24px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="clearDataModalLabel">
+          <i class="fas fa-trash-alt me-2"></i>選擇清空範圍
+        </h5>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="clear-option" id="clearHistoryOption">
+          <div class="option-icon">
+            <i class="fas fa-history"></i>
+          </div>
+          <div class="option-content">
+            <h6>清空歷史資料</h6>
+            <p>清除分析結果、JSON 資料、上傳檔案（3 個目錄）</p>
+          </div>
+          <div class="option-arrow">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </div>
+        <div class="clear-option danger" id="clearAllOption">
+          <div class="option-icon">
+            <i class="fas fa-database"></i>
+          </div>
+          <div class="option-content">
+            <h6>清空所有資料夾</h6>
+            <p>清除全部資料（包含快取、知識庫、對話歷史等 19 個目錄）</p>
+          </div>
+          <div class="option-arrow">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal (Tree View) -->
+<div class="modal fade" id="deleteTreeConfirmModal" tabindex="-1" aria-labelledby="deleteTreeConfirmModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:24px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold" id="deleteTreeConfirmModalLabel">
+          <i class="fas fa-exclamation-triangle me-2 text-warning"></i>確認刪除
+        </h5>
+        <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-warning-text">以下資料夾將被清空，此操作無法復原：</p>
+        <div class="tree-view-container" id="folderTreeView">
+          <div class="tree-loading">
+            <i class="fas fa-spinner fa-spin"></i> 載入資料夾結構中...
+          </div>
+        </div>
+        <p class="delete-hint-text">
+          <i class="fas fa-info-circle"></i>
+          點擊資料夾可展開查看內容
+        </p>
+      </div>
+      <div class="modal-footer border-0">
+        <div class="selection-controls me-auto">
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAllItems()">
+            <i class="fas fa-check-double"></i> 全選
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAllItems()">
+            <i class="fas fa-square"></i> 全不選
+          </button>
+        </div>
+        <button type="button" class="btn btn-cancel-custom" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i> 取消
+        </button>
+        <button type="button" class="btn btn-confirm-delete" id="confirmTreeDeleteBtn">
+          <i class="fas fa-trash-alt"></i> 確認刪除
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Pass server config to JavaScript
+  window.CLOUD_SYNC_URL = {{ config.CLOUD_SYNC_URL | tojson | safe if config.CLOUD_SYNC_URL else 'null' }};
+</script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

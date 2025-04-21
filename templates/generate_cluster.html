@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}KAI Mind - 分群管理{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/generate_cluster.css') }}">
+{% endblock %}
+
+{% block page_shell_class %}cluster-panel{% endblock %}
+
+{% block content %}
+<header class="dashboard-header">
+  <div class="header-content">
+    <div class="header-titles">
+      <span class="badge-pill">Intelligent Clustering</span>
+      <h1 class="page-title">分群 Excel 產生</h1>
+      <p class="page-desc">自動依據事件描述判斷模組與細分類，產出詳細報表。</p>
+    </div>
+  </div>
+</header>
+
+<div class="control-bar-container">
+  <div class="control-bar glass-morphism">
+    {% if config.CLOUD_SYNC_URL %}
+    <a href="{{ config.CLOUD_SYNC_URL }}"
+      target="_blank" rel="noopener" class="btn-cloud-sync-cluster">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+      <span>查看雲端報表</span>
+    </a>
+    {% endif %}
+
+    <div class="divider-vertical"></div>
+
+    <a href="/system_settings" class="btn btn-ghost">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <span>權重設定</span>
+    </a>
+  </div>
+</div>
+
+<section class="action-card" id="clusterActions">
+  <div class="action-row">
+    <div class="action-left">
+      <div class="action-icon">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+      </div>
+      <div class="action-info">
+        <h3 class="action-title">執行智慧分群</h3>
+        <p class="action-desc">自動分析事件並產生分類報表</p>
+      </div>
+    </div>
+    <div class="action-right">
+      <button id="openProgressModalBtn" class="btn-secondary-pill">
+        <i class="bi bi-clock-history"></i>
+        進度
+      </button>
+      <button id="run-cluster-btn" class="btn-primary-pill">
+        <i class="bi bi-play-fill"></i>
+        產生分群
+      </button>
+    </div>
+  </div>
+  <p id="cluster-status" class="action-status"></p>
+</section>
+
+<section class="glass-card cluster-list">
+  <h3>檔案清單</h3>
+  <div class="accordion mb-4" id="excelAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="headingDetails">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+          data-bs-target="#collapseDetails" aria-expanded="false" aria-controls="collapseDetails">
+          已分群檔案清單
+        </button>
+      </h2>
+      <div id="collapseDetails" class="accordion-collapse collapse" aria-labelledby="headingDetails"
+        data-bs-parent="#excelAccordion">
+        <div class="accordion-body p-0" style="position: relative;">
+          <div id="fileListLoading"
+            style="display:none; padding: 20px; text-align: center; color: var(--ios-text-secondary);">
+            <span class="spinner-border spinner-border-sm align-middle"></span>
+            <span style="vertical-align: middle; margin-left: 8px;">載入中...</span>
+          </div>
+          <ul id="clusteredFileList"></ul>
+          <div style="text-align: center; padding: 15px;">
+            <button id="loadMoreClusteredBtn" class="btn-ios-secondary"
+              style="display:none; padding: 0.5rem 1.5rem !important; font-size: 0.9rem !important;">
+              <span class="spinner-border spinner-border-sm me-1" id="loadMoreClusteredSpinner"
+                style="display:none;"></span>
+              <span class="btn-text">載入更多</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item" id="summaryAccordionItem" style="display:none;">
+      <h2 class="accordion-header" id="headingSummary">
+        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSummary"
+          aria-expanded="true" aria-controls="collapseSummary">
+          已分群摘要清單
+        </button>
+      </h2>
+      <div id="collapseSummary" class="accordion-collapse collapse" aria-labelledby="headingSummary"
+        data-bs-parent="#excelAccordion">
+        <div class="accordion-body p-0" style="position: relative;">
+          <div id="summaryListLoading"
+            style="display:none; padding: 20px; text-align: center; color: var(--ios-text-secondary);">
+            <span class="spinner-border spinner-border-sm align-middle"></span>
+            <span style="vertical-align: middle; margin-left: 8px;">載入中...</span>
+          </div>
+          <ul id="summaryFileList"></ul>
+          <div style="text-align: center; padding: 15px;">
+            <button id="loadMoreSummaryBtn" class="btn-ios-secondary"
+              style="display:none; padding: 0.5rem 1.5rem !important; font-size: 0.9rem !important;">載入更多</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block after_app_shell %}
+<div id="toast" class="toast" style="display: none;">
+  <button class="close-toast"><i class="bi bi-x-lg"></i></button>
+  <span>分析完成！</span>
+  <button id="copyResult" class="btn-ios-secondary"
+    style="padding: 4px 12px !important; font-size: 0.8rem !important; margin-left: auto;" disabled>複製結果</button>
+</div>
+<div id="download-toast" class="toast" style="display: none;"></div>
+
+<div class="modal fade" id="clusterProgressModal" tabindex="-1" aria-hidden="true">
+  <div id="customBackdrop" class="custom-backdrop"></div>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4" style="background: rgba(255, 255, 255, 0.95);
+                  color: #1C1C1E;
+                  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+                  backdrop-filter: blur(20px);">
+      <div class="modal-body text-center p-5">
+        <div class="mb-3" style="font-size: 2.5rem; color: #007AFF;">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <h4 class="fw-bold mb-3" style="letter-spacing: 0.5px;">分群進度</h4>
+        <div id="clusterProgressText" class="mb-3" style="font-size:1.1rem; font-weight: 500; color: #3C3C43;">
+          正在準備分群...
+        </div>
+        <div class="progress mb-4"
+          style="height: 6px; background-color: rgba(0,0,0,0.05); border-radius: 99px; overflow: hidden;">
+          <div id="clusterProgressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+            role="progressbar" style="width:0%; background: #007AFF;">
+          </div>
+        </div>
+        <button type="button" class="btn-ios-secondary" data-bs-dismiss="modal"
+          style="background: rgba(0,0,0,0.05) !important; color: #1C1C1E !important; border: none !important;">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/config.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cluster_trigger.js') }}"></script>
+{% endblock %}

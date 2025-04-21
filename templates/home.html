@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAI Mind - AI Knowledge Analysis Platform</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Home Page Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+    <!-- ==================== Liquid Background (same as other pages) ==================== -->
+    <div class="liquid-blobs" aria-hidden="true">
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+    </div>
+
+    <!-- ==================== Main Container ==================== -->
+    <main class="home-container">
+        <!-- Glass Card -->
+        <div class="glass-card home-card">
+            <!-- Brand Section -->
+            <div class="brand-section">
+                <!-- Logo Icon -->
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="logo-glow"></div>
+                </div>
+
+                <!-- Title -->
+                <h1 class="brand-title">KAI Mind</h1>
+
+                <!-- Subtitle -->
+                <p class="brand-subtitle">AI-Powered Knowledge Analysis</p>
+                <p class="brand-description">智慧知識分析管理平台</p>
+            </div>
+
+            <!-- Divider -->
+            <div class="section-divider"></div>
+
+            <!-- Action Section -->
+            <div class="action-section">
+                <!-- Enter System Button -->
+                <a href="/status" class="enter-button">
+                    <span class="button-text">進入系統</span>
+                    <span class="button-icon">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <!-- Quick Status Indicator -->
+                <div class="quick-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">系統就緒</span>
+                </div>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="footer-section">
+                <span class="version-info">v1.0.0</span>
+                <span class="separator">|</span>
+                <span class="copyright">2025 KAI Mind</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== Optional: Quick Check Script ==================== -->
+    <script>
+        // Quick server health check to update status indicator
+        document.addEventListener('DOMContentLoaded', async function() {
+            const statusDot = document.querySelector('.status-dot');
+            const statusText = document.querySelector('.status-text');
+
+            try {
+                const response = await fetch('/api/v2/health/live', {
+                    method: 'GET',
+                    timeout: 3000
+                });
+
+                if (response.ok) {
+                    statusDot.classList.add('online');
+                    statusText.textContent = '系統就緒';
+                } else {
+                    statusDot.classList.add('warning');
+                    statusText.textContent = '系統忙碌中';
+                }
+            } catch (error) {
+                statusDot.classList.add('offline');
+                statusText.textContent = '連線中...';
+            }
+        });
+    </script>
+
+    <!-- Liquid Background Animation (same as other pages) -->
+    <script src="{{ url_for('static', filename='js/liquid_background.js') }}"></script>
+</body>
+</html>

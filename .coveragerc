@@ -1,0 +1,56 @@
+# Coverage.py configuration file
+# See: https://coverage.readthedocs.io/en/latest/config.html
+
+[run]
+# Measure coverage for核心模組
+branch = True
+source =
+    api
+    agents
+    core
+    gptChat.py
+    gpt_utils.py
+    services
+    utils
+
+# Omit test files and virtual environment from coverage
+omit =
+    tests/*
+    venv/*
+    */site-packages/*
+    */__pycache__/*
+    */migrations/*
+    # Utility scripts (not production code)
+    build_kb.py
+    query_sqlite.py
+    run_analysis.py
+    # Legacy/archive files
+    archive_storage/*
+    legacy-backup/*
+    services/cluster_service_old_backup.py
+    # External tools
+    mark_*.py
+
+[report]
+# Show missing line numbers in coverage report
+show_missing = True
+
+# Precision for coverage percentage
+precision = 2
+
+# Skip covered files in report (show only files with missing coverage)
+skip_covered = False
+
+# Skip empty files
+skip_empty = True
+
+# Sort by coverage percentage (lowest first)
+sort = Cover
+
+[html]
+# Directory for HTML coverage report
+directory = htmlcov
+
+[xml]
+# Output file for XML coverage report (for CI/CD integration)
+output = coverage.xml

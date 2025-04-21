@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}資料分析平台{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/FrontEndCss.css') }}">
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+{% endblock %}
+
+{% block kb_status_actions %}
+<button id="showLogModalBtn" class="btn btn-outline-primary btn-sm"
+    style="margin-left: 16px; font-weight: 600; padding: 4px 16px; border-radius: 100px; font-size: 0.9em; backdrop-filter: blur(10px);">
+    查看進度
+</button>
+{% endblock %}
+
+{% block page_shell_class %}front-panel{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="front-hero">
+    <div class="hero-copy">
+        <span class="hero-eyebrow">智慧知識分析</span>
+        <h1 class="hero-title">資料分析平台</h1>
+        <p class="hero-desc">
+            拖曳上傳資料檔案，自動建置知識庫並進行智慧分析。
+        </p>
+
+        <div class="status-pill-container">
+            <div id="dbCountDisplay" class="status-pill">
+                <i class="fas fa-database"></i>
+                <span>資料庫：<strong id="dbCount">...</strong></span>
+            </div>
+            <div id="spStatusDisplay" class="sync-status-row">
+                <span id="spStatusDot" class="status-dot"></span>
+                <span id="spStatusText" class="sync-eyebrow">同步狀態檢查中</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Upload Card -->
+<section class="glass-card upload-card fade-in">
+    <div class="upload-header">
+        <h3>開始分析</h3>
+        <p>請上傳資料檔案 (.xlsx)</p>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            <i class="fas fa-info-circle me-1"></i>
+            必要欄位：<code>Configuration item</code>, <code>Role/Component</code>, <code>Opened</code><br>
+            請上傳包含以上欄位的 .xlsx 檔案作為分析依據。
+        </p>
+    </div>
+
+    <!-- Drop Area -->
+    <div id="dropArea" class="drop-area">
+        <div class="drop-icon-circle">
+            <i class="fas fa-cloud-upload-alt"></i>
+        </div>
+        <h4 style="margin:0 0 0.5rem 0; font-weight:700;">拖放檔案至此</h4>
+        <p style="color:var(--text-secondary); margin:0;">或點擊選擇檔案</p>
+    </div>
+
+    <form id="uploadForm">
+        <input type="file" id="excelFile" name="file" accept=".xlsx" style="display: none;">
+        <p id="fileInfo" style="text-align:center; margin-top:1rem; font-weight:500; color:var(--primary-color);"></p>
+
+        <!-- Advanced Settings Accordion -->
+        <div class="settings-accordion">
+            <!-- Weights Panel -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span><i class="fas fa-sliders-h me-2"></i>分析權重設定</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-4">
+                            <label class="form-label">高風險語意</label>
+                            <input type="number" class="form-control" id="weightKeyword" value="5" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">多人受影響</label>
+                            <input type="number" class="form-control" id="weightMultiUser" value="3" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">升級處理</label>
+                            <input type="number" class="form-control" id="weightEscalation" value="2" min="0"
+                                step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">配置項頻率</label>
+                            <input type="number" class="form-control" id="weightConfigItem" value="5" min="0"
+                                step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">角色/元件頻率</label>
+                            <input type="number" class="form-control" id="weightRoleComponent" value="3" min="0"
+                                step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">群聚事件</label>
+                            <input type="number" class="form-control" id="weightTimeCluster" value="2" min="0"
+                                step="0.1">
+                        </div>
+                    </div>
+
+                    <!-- Weight Stats -->
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-4">
+                            <div class="weight-stat-card">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>嚴重性</small>
+                                    <strong id="severitySum">0.00</strong>
+                                </div>
+                                <div class="weight-progress-bar">
+                                    <div id="severityProgressFill" class="weight-progress-fill"
+                                        style="background:var(--warning-color); width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="weight-stat-card">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>頻率</small>
+                                    <strong id="frequencySum">0.00</strong>
+                                </div>
+                                <div class="weight-progress-bar">
+                                    <div id="frequencyProgressFill" class="weight-progress-fill"
+                                        style="background:var(--primary-color); width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="weight-stat-card">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>總計</small>
+                                    <strong id="weightSum">0.00</strong>
+                                </div>
+                                <div class="weight-progress-bar">
+                                    <div id="totalProgressFill" class="weight-progress-fill"
+                                        style="background:var(--success-color); width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                            id="resetWeightsBtn">重設預設值</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Field Selector Panel (8 fields) -->
+            <div class="accordion-item" id="fieldSelectorBlock" style="display:none;">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span><i class="fas fa-robot me-2"></i>AI 欄位優先順序</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="mt-3">
+                        <h6 class="text-primary mb-3">問題摘要 (Summary) - 請依優先順序選擇欄位</h6>
+                        <div class="row g-2">
+                            {% for i in range(1, 9) %}
+                            <div class="col-6 col-md-3">
+                                <label class="form-label" style="font-size:0.7rem">優先順序 {{ i }}</label>
+                                <select class="form-select form-select-sm" id="summaryField{{ i }}"></select>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h6 class="text-success mb-3">解決方案 (Resolution) - 請依優先順序選擇欄位</h6>
+                        <div class="row g-2">
+                            {% for i in range(1, 9) %}
+                            <div class="col-6 col-md-3">
+                                <label class="form-label" style="font-size:0.7rem">優先順序 {{ i }}</label>
+                                <select class="form-select form-select-sm" id="resolutionField{{ i }}"></select>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Table Area (with horizontal + vertical scrolling) -->
+        <div id="previewTableArea" class="mt-4" style="display:none">
+            <h6 class="mb-3"><i class="fas fa-table me-2"></i>Excel 預覽 (前 50 列)</h6>
+            <div
+                style="max-height: 400px; overflow: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-color);">
+                <div id="previewTableWrapper" style="overflow-x: auto;"></div>
+            </div>
+        </div>
+
+        <!-- Submit Button (below preview) -->
+        <div class="mt-4">
+            <button type="submit" id="submitBtn" class="btn-primary-liquid" disabled>
+                開始分析
+            </button>
+        </div>
+    </form>
+
+    <!-- Progress -->
+    <div id="uploadProgress" class="mt-4" style="display: none;">
+        <div class="d-flex justify-content-between mb-1">
+            <small>上傳中...</small>
+            <small id="progressPercent">0%</small>
+        </div>
+        <div class="weight-progress-bar">
+            <div id="progressFill" class="weight-progress-fill" style="background:var(--primary-color); width:0%"></div>
+        </div>
+    </div>
+
+    <!-- Spinner -->
+    <div id="spinner" class="text-center mt-4" style="display: none;">
+        <div class="spinner-border" role="status"></div>
+        <p class="mt-2 text-secondary">AI 正在分析資料，請稍候...</p>
+    </div>
+
+    <!-- Result Area -->
+    <div id="result" class="mt-4" style="display: none;"></div>
+
+    <!-- Hidden Elements for JS Compatibility -->
+    <div id="summary" style="display:none"></div>
+    <div id="historyList" style="display:none"></div>
+    <!-- Old ID elements to prevent JS errors if not fully refactored yet -->
+    <span id="severitySumRow" style="display:none"></span>
+    <span id="frequencySumRow" style="display:none"></span>
+    <span id="totalSumRow" style="display:none"></span>
+
+</section>
+
+<!-- Footer Section -->
+<section class="footer-grid fade-in" style="animation-delay: 0.2s;">
+    <div class="footer-card">
+        <h4>雲端同步</h4>
+        <p>分析結果將自動同步至雲端，團隊成員可即時檢視。</p>
+        <a href="/history" class="btn-cloud-sync-liquid">
+            <i class="fas fa-clock-rotate-left"></i> 查看歷史紀錄
+        </a>
+    </div>
+
+    <div class="footer-card">
+        <h4>本機同步路徑</h4>
+        <p>設定同步資料夾以確保檔案自動上傳。</p>
+        <div class="d-flex gap-2">
+            <input id="syncPathInput" type="text" class="form-control" placeholder="/Users/..."
+                style="font-size:0.85rem;">
+            <button id="testSyncPathBtn" type="button" class="btn btn-sm btn-outline-secondary"
+                style="white-space:nowrap;">儲存</button>
+        </div>
+        <small id="syncPathStatus" class="text-muted d-block mt-1" style="min-height:1.25rem;"></small>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block after_app_shell %}
+<!-- Duplicate Modal -->
+<div class="modal fade" id="duplicateConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:24px; border:none; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-exclamation-circle text-warning mb-3" style="font-size:3rem;"></i>
+                <h5 class="fw-bold mb-2">檔案內容重複</h5>
+                <p class="text-secondary mb-4">系統偵測到此檔案內容與資料庫中現有資料完全一致。</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">取消</button>
+                    <button class="btn btn-primary rounded-pill px-4" id="confirmUploadBtn">繼續上傳</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sync Path Not Configured Modal -->
+<div class="modal fade" id="syncPathConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:24px; border:none; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-cloud-upload-alt text-info mb-3" style="font-size:3rem;"></i>
+                <h5 class="fw-bold mb-2" id="syncPathModalTitle">同步路徑未設定</h5>
+                <p class="text-secondary mb-4" id="syncPathModalBody">您尚未設定雲端同步路徑（OneDrive/SharePoint）。<br>檔案將只儲存在本機，不會自動同步到雲端。</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">取消</button>
+                    <button class="btn btn-primary rounded-pill px-4" id="confirmUploadWithoutSyncBtn">繼續上傳</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Modal -->
+<div class="modal fade" id="logModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius:24px; overflow:hidden;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">分析進度</h5>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body text-light font-monospace p-3" id="logContainer"
+                style="height:400px; overflow-y:auto; font-size:0.9rem;">
+                <!-- Logs -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content" style="border-radius:24px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">詳細預覽</h5>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100; display:none;">
+    <!-- JS will inject content here -->
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/FrontEnd.js') }}"></script>
+<script>
+    // Accordion Logic
+    function toggleAccordion(header) {
+        const content = header.nextElementSibling;
+        const icon = header.querySelector('.fa-chevron-down');
+
+        if (content.classList.contains('open')) {
+            content.classList.remove('open');
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('open');
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{# templates/base.html #}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}KAI Mind{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/liquid_theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/FrontEndCss.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% include '_liquid_background.html' %}
+  {% include '_liquid_nav.html' %}
+
+  <div id="kbStatusBar" class="kb-status" style="display:none;">
+    <span class="status-label">正在建立知識庫，請稍候</span>
+    <span class="dots"></span>
+    {% block kb_status_actions %}{% endblock %}
+  </div>
+
+  <div class="ref-app">
+    {% block layout %}
+    <main class="ref-shell {% block page_shell_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+    {% endblock %}
+  </div>
+
+  <!-- Shared liquid UI modals -->
+  <div class="modal fade" id="kbLockModal" tabindex="-1" aria-labelledby="kbLockModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0 rounded-4" id="kbLockModalContent">
+        <div class="modal-body text-center p-5">
+          <div class="fs-1 mb-3">⏳</div>
+          <h4 class="fw-bold mb-3" id="kbLockModalLabel">知識庫建置中</h4>
+          <p class="text-muted" id="kbLockModalBody">資料正在處理中，請稍候...</p>
+          <button type="button" class="btn btn-secondary mt-3 px-4" data-bs-dismiss="modal">我知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="kbFinishedModal" tabindex="-1" aria-labelledby="kbFinishedLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0 rounded-4" id="kbModalContent">
+        <div class="modal-body text-center p-5">
+          <div class="fs-1 mb-3">✅</div>
+          <h4 class="fw-bold mb-3">知識庫已建立完成</h4>
+          <p class="mb-4">剛才的分析結果已成功加入知識庫，您可以繼續使用系統</p>
+          <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">我知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 統一刪除確認對話框 -->
+  <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0 rounded-4">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-danger" id="deleteConfirmLabel">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>確認刪除
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4">
+          <div class="text-center mb-3">
+            <i class="bi bi-trash3-fill text-warning" style="font-size: 3rem;"></i>
+          </div>
+          <p class="text-center mb-0" id="deleteConfirmMessage">確定要刪除此項目嗎？此操作無法復原。</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+            <i class="bi bi-trash3 me-1"></i>刪除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% block after_app_shell %}{% endblock %}
+
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script>
+    function navigateTo1(page) {
+      const routes = {
+        home: '/',
+        upload: '/main',
+        result: '/result',
+        history: '/history',
+        cluster: '/generate_cluster',
+        manual: '/manual_input',
+        gpt_prompt: '/system_settings',  // Redirected to unified settings page
+        settings: '/system_settings',
+        chat: '/chat'
+      };
+      window.location.href = routes[page] || '/';
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/liquid_background.js') }}"></script>
+</body>
+</html>

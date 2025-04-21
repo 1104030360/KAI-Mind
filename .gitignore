@@ -1,0 +1,144 @@
+# ========================================
+# KAI Mind - .gitignore
+# 最後更新: 2025-11-29
+# ========================================
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+*.egg
+
+# ===== Virtual Environment =====
+venv/
+.venv/
+env/
+ENV/
+InternEnv/
+
+# ===== Testing =====
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+.tox/
+.nox/
+
+# ===== IDE/Editor =====
+.vscode/
+.cursor/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== macOS =====
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ===== Windows =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ===== Node.js =====
+node_modules/
+
+# ===== Logs =====
+logs/
+*.log
+kb_log.txt
+
+# ===== Database =====
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# ===== Project Runtime Directories =====
+uploads/
+cache/
+chat_history/
+backup/
+temp_opened_files/
+excel_result_Clustered/
+excel_result_Unclustered/
+sync-upload-file/
+IncidentAnalysis_Clustered_File/
+cluster_excels/
+archive_storage/
+tmp_upload/
+category_memory/
+json_data/
+gpt_data/
+models/
+docs/
+
+# ===== Runtime State Files =====
+pending_sync.json
+processed_files.json
+upload_progress.json
+cluster_progress.json
+
+# ===== Sensitive/Local Settings =====
+.env
+.env.local
+.env.*.local
+.claude/settings.local.json
+sensitive_data/
+
+# ===== Build/Distribution =====
+dist/
+build/
+*.zip
+
+# ===== Data Files =====
+*.pkl
+IncidentAnalysisDB.xlsx
+
+# ===== Knowledge Base (Rebuildable) =====
+kb_index.faiss
+kb_metadata.json
+
+# ===== Test Data & Artifacts =====
+test-docs/
+tests/_artifacts/
+
+# ===== Backup Files =====
+*.pre_phase1-2_backup
+
+# ===== Local Path Config =====
+StorageAddress/
+
+# ===== Temporary Notes =====
+put-gitignore.md
+
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# ===== Development Notes & Diagnostics =====
+DIAGNOSIS_*.md
+README-old.md
+startup-prompt-example.md
+
+# ===== Misc =====
+*.lnk
+/*.bat
+*.bak
+tt/
+
+# ===== Keep These (Do NOT ignore) =====
+# config/risk_weights.json
+# data/sentences/*.json
+# StorageAddress/SyncAddress.json
+# package.json
+# package-lock.json
+# requirements.txt
+# .env.example

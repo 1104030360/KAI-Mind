@@ -1,0 +1,400 @@
+/**
+ * System Check Styles
+ * 系統檢查模組樣式
+ *
+ * Follows Liquid Theme design system:
+ * - Glass card styling
+ * - iOS-style buttons
+ * - Status icons with animations
+ */
+
+/* ==================== Modal Card ====================  */
+
+.system-check-card {
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.75) 50%,
+      rgba(255, 255, 255, 0.82) 100%) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    0 20px 60px rgba(31, 38, 135, 0.18),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+    0 0 100px rgba(42, 201, 222, 0.25) !important;
+  overflow: hidden;
+}
+
+.system-check-card .modal-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 1.25rem 1.5rem;
+}
+
+.system-check-card .modal-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.system-check-card .modal-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 1rem 1.5rem;
+  gap: 0.75rem;
+}
+
+/* ==================== Check Sections ====================  */
+
+.check-section {
+  margin-bottom: 1rem;
+}
+
+.check-section:last-child {
+  margin-bottom: 0;
+}
+
+.check-section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+}
+
+.check-section-title i {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.check-items-group {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* ==================== Check Items ====================  */
+
+.system-check-item {
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  margin-bottom: 0.5rem;
+}
+
+.system-check-item:last-child {
+  margin-bottom: 0;
+}
+
+.system-check-item:hover {
+  background: rgba(255, 255, 255, 0.6);
+  transform: translateX(2px);
+}
+
+/* Item states */
+.system-check-item.check-success {
+  background: rgba(52, 199, 89, 0.08);
+  border-color: rgba(52, 199, 89, 0.2);
+}
+
+.system-check-item.check-warning {
+  background: rgba(255, 149, 0, 0.08);
+  border-color: rgba(255, 149, 0, 0.2);
+}
+
+.system-check-item.check-error {
+  background: rgba(255, 59, 48, 0.08);
+  border-color: rgba(255, 59, 48, 0.2);
+}
+
+.system-check-item.check-loading {
+  background: rgba(0, 122, 255, 0.05);
+  border-color: rgba(0, 122, 255, 0.15);
+}
+
+/* ==================== Check Icon ====================  */
+
+.check-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.check-icon i {
+  transition: all 0.3s ease;
+}
+
+/* Spinning animation for loading state */
+.check-icon .spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pulse animation for pending state */
+.check-icon .bi-circle {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Success pop animation */
+.check-icon .bi-check-circle-fill {
+  animation: successPop 0.4s ease-out;
+}
+
+@keyframes successPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Error shake animation */
+.check-icon .bi-x-circle-fill {
+  animation: errorShake 0.5s ease-out;
+}
+
+@keyframes errorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-3px);
+  }
+  40%, 80% {
+    transform: translateX(3px);
+  }
+}
+
+/* Warning bounce animation */
+.check-icon .bi-exclamation-triangle-fill {
+  animation: warningBounce 0.5s ease-out;
+}
+
+@keyframes warningBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+}
+
+/* ==================== Check Label ====================  */
+
+.check-label {
+  font-weight: 500;
+  color: #1e293b;
+  font-size: 0.95rem;
+}
+
+.check-label i {
+  opacity: 0.6;
+}
+
+.check-label .badge {
+  font-size: 0.65rem !important;
+  padding: 0.2rem 0.5rem !important;
+  background: rgba(100, 116, 139, 0.15) !important;
+  color: #64748b !important;
+  border: none !important;
+  font-weight: 500 !important;
+}
+
+/* ==================== Check Status ====================  */
+
+.check-status {
+  font-size: 0.8rem;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* ==================== Loading State ====================  */
+
+.system-check-loading {
+  padding: 2rem;
+}
+
+.system-check-loading .spinner-border {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-width: 0.2rem;
+}
+
+/* ==================== Action Buttons ====================  */
+
+#systemCheckActions {
+  justify-content: flex-end;
+}
+
+#systemCheckRetry {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: rgba(100, 116, 139, 0.3) !important;
+  color: #475569 !important;
+}
+
+#systemCheckRetry:hover {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(100, 116, 139, 0.5) !important;
+}
+
+#systemCheckSkip {
+  background: #007AFF !important;
+  border: none !important;
+  color: white !important;
+}
+
+#systemCheckSkip:hover {
+  background: #0051D5 !important;
+}
+
+#systemCheckContinue {
+  background: #34C759 !important;
+  border: none !important;
+  color: white !important;
+}
+
+#systemCheckContinue:hover {
+  background: #2CA54C !important;
+}
+
+/* ==================== Modal Backdrop ====================  */
+
+#systemCheckModal.modal {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#systemCheckModal .modal-backdrop {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+/* ==================== Responsive ====================  */
+
+@media (max-width: 576px) {
+  .system-check-card {
+    margin: 0.5rem;
+    border-radius: 20px !important;
+  }
+
+  .system-check-item {
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+  }
+
+  .check-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+  }
+
+  .check-label {
+    font-size: 0.875rem;
+  }
+
+  .check-status {
+    font-size: 0.75rem;
+    min-width: 60px;
+  }
+
+  #systemCheckActions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #systemCheckActions button {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+/* ==================== Dark Mode Support ====================  */
+
+@media (prefers-color-scheme: dark) {
+  .system-check-card {
+    background: linear-gradient(135deg,
+        rgba(30, 41, 59, 0.92) 0%,
+        rgba(30, 41, 59, 0.88) 50%,
+        rgba(30, 41, 59, 0.92) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .check-section-title {
+    color: #94a3b8;
+  }
+
+  .check-items-group {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .system-check-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .system-check-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .system-check-item.check-success {
+    background: rgba(52, 199, 89, 0.12);
+    border-color: rgba(52, 199, 89, 0.25);
+  }
+
+  .system-check-item.check-warning {
+    background: rgba(255, 149, 0, 0.12);
+    border-color: rgba(255, 149, 0, 0.25);
+  }
+
+  .system-check-item.check-error {
+    background: rgba(255, 59, 48, 0.12);
+    border-color: rgba(255, 59, 48, 0.25);
+  }
+
+  .check-label {
+    color: #e2e8f0;
+  }
+
+  .check-label i {
+    opacity: 0.5;
+  }
+
+  .check-label .badge {
+    background: rgba(148, 163, 184, 0.2) !important;
+    color: #94a3b8 !important;
+  }
+}

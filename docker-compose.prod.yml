@@ -1,0 +1,150 @@
+# ============================================================
+# KAI Mind Docker Compose - Production Environment
+#
+# Usage:
+#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml down
+#   docker compose -f docker-compose.prod.yml logs -f
+#
+# Prerequisites:
+#   1. Build image: docker build -t kai-mind:latest .
+#   2. Create .env.prod from .env.docker.example
+#   3. Set secure SECRET_KEY in .env.prod
+#
+# Volume Strategy:
+#   - Named volumes for directories (uploads/, config/, etc.)
+#   - Data files (DB, FAISS) persist in container layer
+#   - IMPORTANT: Backup data before removing containers!
+# ============================================================
+
+# Project name (overrides folder name)
+name: kai-mind
+
+services:
+  kai-mind:
+    # Use pre-built image in production
+    # Build locally: docker build -t kai-mind:latest .
+    # Or use registry: image: your-registry/kai-mind:latest
+    image: kai-mind:latest
+    container_name: kai-mind-prod
+
+    # Port mapping
+    ports:
+      - "3333:3333"
+
+    # Production environment file (create from .env.docker.example)
+    env_file:
+      - .env.prod
+
+    # Production environment settings
+    environment:
+      - FLASK_ENV=production
+
+    # Volume mounts for data persistence
+    volumes:
+      # === Persistent data (DB, FAISS index) ===
+      # This volume stores: resultDB.db, kb_index.faiss, kb_texts.pkl, kb_metadata.json
+      # Entrypoint creates symlinks from /app/*.db to /app/persistent_data/
+      - kai-persistent-data:/app/persistent_data
+
+      # === Directory volumes ===
+      # User uploads
+      - kai-uploads:/app/uploads
+
+      # Analysis output directories
+      - kai-output-clustered:/app/excel_result_Clustered
+      - kai-output-unclustered:/app/excel_result_Unclustered
+
+      # Configuration files
+      - kai-config:/app/config
+
+      # Chat history
+      - kai-chat:/app/chat_history
+
+      # Backup directory
+      - kai-backup:/app/backup
+
+      # Logs
+      - kai-logs:/app/logs
+
+      # Risk sentences data
+      - kai-sentences:/app/data/sentences
+
+      # Storage address config
+      - kai-storage:/app/StorageAddress
+
+      # === External sync folder (optional) ===
+      # Uncomment and modify to enable sync to host directory
+      # The path inside container (/app/external_sync) can be used as "同步路徑"
+      # Example for Linux server:
+      # - /home/user/onedrive_sync:/app/external_sync
+      # Example for Windows server:
+      # - C:/Users/user/OneDrive/KAI_Sync:/app/external_sync
+
+    # Production uses Gunicorn (Dockerfile default CMD)
+    # No command override needed
+
+    # Health check configuration
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3333/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    # Always restart in production
+    restart: always
+
+    # Resource limits (adjust based on server capacity)
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+    # Network
+    networks:
+      - kai-network
+
+    # Extra hosts
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# Named volumes
+volumes:
+  kai-persistent-data:
+    name: kai-mind-persistent-data
+  kai-uploads:
+    name: kai-mind-uploads
+  kai-output-clustered:
+    name: kai-mind-output-clustered
+  kai-output-unclustered:
+    name: kai-mind-output-unclustered
+  kai-config:
+    name: kai-mind-config
+  kai-chat:
+    name: kai-mind-chat
+  kai-backup:
+    name: kai-mind-backup
+  kai-logs:
+    name: kai-mind-logs
+  kai-sentences:
+    name: kai-mind-sentences
+  kai-storage:
+    name: kai-mind-storage
+
+# Network
+networks:
+  kai-network:
+    name: kai-mind-network
+    driver: bridge

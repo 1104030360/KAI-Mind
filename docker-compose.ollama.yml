@@ -1,0 +1,60 @@
+# ============================================================
+# KAI Mind Docker Compose - With Local Ollama Service
+#
+# Usage (combine with base compose file):
+#   docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d
+#
+# This file adds a local Ollama service for offline LLM capabilities
+# ============================================================
+
+services:
+  # Override kai-mind service to connect to local ollama
+  kai-mind:
+    environment:
+      # Point to the ollama service container
+      - OLLAMA_LOCAL_BASE_URL=http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_started
+
+  # Ollama LLM service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: kai-ollama
+
+    # Expose Ollama API port
+    ports:
+      - "11434:11434"
+
+    # Persist downloaded models
+    volumes:
+      - ollama-models:/root/.ollama
+
+    # GPU support (uncomment if you have NVIDIA GPU)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Same network as kai-mind
+    networks:
+      - kai-network
+
+    # Health check for Ollama
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# Additional volume for Ollama models
+volumes:
+  ollama-models:
+    name: kai-ollama-models

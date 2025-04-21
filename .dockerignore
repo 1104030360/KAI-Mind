@@ -1,0 +1,139 @@
+# ============================================================
+# KAI Mind Docker Ignore File
+# Excludes files from Docker build context for faster builds
+# ============================================================
+
+# === Git ===
+.git
+.gitignore
+.gitattributes
+
+# === Python ===
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+*.egg-info/
+.eggs/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# === IDE & Editor ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+.project
+.settings/
+*.code-workspace
+
+# === Testing ===
+tests/
+htmlcov/
+.pytest_cache/
+.coverage
+*.cover
+.hypothesis/
+.tox/
+.nox/
+
+# === Documentation (optional - uncomment to include) ===
+docs/
+# AGENTS.md
+# GEMINI.md
+
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# === Development Notes ===
+DIAGNOSIS_*.md
+README-old.md
+startup-prompt-example.md
+put-gitignore.md
+
+# === Environment & Secrets ===
+.env
+.env.local
+.env.*.local
+.env.prod
+*.pem
+*.key
+
+# === Build Artifacts ===
+dist/
+build/
+*.egg
+
+# === OS Files ===
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# === Temporary Files ===
+*.tmp
+*.temp
+temp_opened_files/
+*.bak
+*.backup
+
+# === Logs (generated in container) ===
+logs/
+*.log
+
+# === Cache (cleared on startup) ===
+cache/
+
+# === Backup (volume mounted) ===
+backup/
+
+# === User Data (volume mounted) ===
+uploads/
+excel_result_Clustered/
+excel_result_Unclustered/
+chat_history/
+
+# === Runtime Data (volume mounted) ===
+resultDB.db
+kb_index.faiss
+kb_texts.pkl
+kb_metadata.json
+*.lock
+
+# === Claude/Cursor Settings ===
+.cursor/
+.claude/
+*.claude
+
+# === Legacy/Deprecated Files ===
+legacy-backup/
+*.backup
+*_backup.*
+*_old.*
+
+# === Windows-specific ===
+*.bat
+install.bat
+run_tests.bat
+
+# === Development Scripts ===
+*.sh
+!docker-entrypoint.sh
+
+# === Large ML Models (downloaded at build time) ===
+# These are downloaded during Docker build via spacy download
+# en_core_web_sm/
+
+# === Performance Test Data ===
+tests/performance/
+benchmark/

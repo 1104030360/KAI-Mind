@@ -1,0 +1,930 @@
+/* ==========================================================================
+   System Settings Page - 2025 iOS Liquid Glass Design
+   Unified with history.css, result.css, generate_cluster.css, manual_input.css
+   ========================================================================== */
+
+:root {
+  /* Core Colors - Clean Black & White Theme (Unified) */
+  --settings-text: #1d1d1f;
+  --settings-muted: #86868b;
+  
+  /* iOS System Colors */
+  --ios-blue: #007AFF;
+  --ios-blue-hover: #0062CC;
+  --ios-red: #FF3B30;
+  --ios-green: #34C759;
+  --ios-orange: #FF9500;
+  
+  /* Glass Tones */
+  --glass-surface: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-blur: blur(40px);
+  --glass-saturate: saturate(180%);
+  
+  /* Strokes & Shadows */
+  --stroke-strong: rgba(0, 0, 0, 0.06);
+  --stroke-subtle: rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 24px -1px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  
+  /* Common */
+  --ios-border: #E5E5EA;
+  --ios-radius: 16px;
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  font-family: var(--font-family);
+  color: var(--settings-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Page Layout - Unified with other pages
+   ========================================================================== */
+.settings-panel {
+  position: relative;
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  background: transparent;
+  color: var(--settings-text);
+}
+
+.settings-panel * {
+  color: inherit;
+}
+
+/* ==========================================================================
+   Dashboard Header - Unified with other pages
+   ========================================================================== */
+.dashboard-header {
+  margin-bottom: 1rem;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.badge-pill {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--settings-text);
+  background: rgba(0, 0, 0, 0.05);
+  padding: 4px 10px;
+  border-radius: 100px;
+  width: fit-content;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--settings-text);
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.page-desc {
+  color: var(--settings-muted);
+  margin: 0.5rem 0 0 0;
+  font-size: 1rem;
+  max-width: 600px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Control Bar - iOS 2025 Floating Tab Bar with Rotate Animation
+   ========================================================================== */
+.control-bar-container {
+  position: relative;
+  z-index: 100;
+  margin-bottom: 1.5rem;
+  height: 52px; /* 佔位高度 */
+}
+
+.settings-tab-bar {
+  display: flex;
+  justify-content: center;
+  position: fixed;
+  top: 260px;
+  left: 50%;
+  transform: translateX(-50%) rotate(0deg);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 100;
+}
+
+/* 滾動後的側邊欄狀態 */
+.settings-tab-bar.sidebar-mode {
+  top: 50%;
+  left: 24px;
+  transform: translateX(0) translateY(-50%) rotate(90deg);
+}
+
+.tab-bar-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 14px;
+  box-shadow: 
+    0 4px 24px -4px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 側邊欄模式下的 track 樣式 */
+.settings-tab-bar.sidebar-mode .tab-bar-track {
+  padding: 8px 6px;
+  border-radius: 16px;
+  box-shadow: 
+    0 8px 32px -4px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.tab-bar-indicator {
+  position: absolute;
+  height: calc(100% - 8px);
+  top: 4px;
+  left: 4px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 側邊欄模式下隱藏 indicator，改用 active 背景 */
+.settings-tab-bar.sidebar-mode .tab-bar-indicator {
+  opacity: 0;
+}
+
+.settings-tab-bar.sidebar-mode .tab-item.active {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+}
+
+.tab-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(60, 60, 67, 0.6);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.tab-item i {
+  font-size: 1rem;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-item span {
+  transition: all 0.3s ease;
+}
+
+.tab-item:hover {
+  color: rgba(60, 60, 67, 0.85);
+}
+
+.tab-item.active {
+  color: #1d1d1f;
+  font-weight: 600;
+}
+
+/* 側邊欄模式下的 tab-item */
+.settings-tab-bar.sidebar-mode .tab-item {
+  padding: 10px 12px;
+}
+
+.settings-tab-bar.sidebar-mode .tab-item i {
+  transform: rotate(-90deg);
+}
+
+.settings-tab-bar.sidebar-mode .tab-item span {
+  position: absolute;
+  left: 100%;
+  margin-left: 12px;
+  transform: rotate(-90deg);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.settings-tab-bar.sidebar-mode .tab-item:hover span {
+  opacity: 1;
+}
+
+/* Remove old nav-pill styles - keeping for compatibility */
+.nav-pill {
+  display: none;
+}
+
+.control-bar {
+  display: none;
+}
+
+.divider-vertical {
+  display: none;
+}
+
+/* ==========================================================================
+   Settings Content Area
+   ========================================================================== */
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.settings-section {
+  scroll-margin-top: 140px;
+}
+
+.section-header-card {
+  margin-bottom: 1rem;
+}
+
+.section-header-card h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+  color: var(--settings-text);
+}
+
+.section-header-card p {
+  font-size: 0.9rem;
+  color: var(--settings-muted);
+  margin: 0;
+}
+
+/* ==========================================================================
+   iOS Card - Glass Style
+   ========================================================================== */
+.ios-card {
+  background: var(--glass-strong);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--ios-radius);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  -webkit-backdrop-filter: var(--glass-blur) var(--glass-saturate);
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-header-text {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--settings-muted);
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   List Group
+   ========================================================================== */
+.ios-list-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--ios-border);
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+.row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-label label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--settings-text);
+}
+
+.row-desc {
+  font-size: 0.8rem;
+  color: var(--settings-muted);
+}
+
+.row-control {
+  width: 120px;
+}
+
+.row-value {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.summary-row {
+  background: rgba(0, 0, 0, 0.02);
+  margin: 0 -1.5rem;
+  padding: 0.875rem 1.5rem;
+  border-radius: 0 0 var(--ios-radius) var(--ios-radius);
+}
+
+/* Inputs */
+.ios-input,
+.ios-input-sm,
+.ios-select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  background-color: #F2F2F7;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: var(--ios-text-primary);
+  transition: all 0.2s;
+}
+
+.ios-input:focus,
+.ios-input-sm:focus,
+.ios-select:focus {
+  background-color: #FFFFFF;
+  border-color: var(--ios-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+.ios-input-sm {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+/* Buttons */
+.ios-btn-primary {
+  background-color: var(--ios-blue);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.ios-btn-primary:hover {
+  background-color: var(--ios-blue-hover);
+}
+
+.ios-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.ios-btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--ios-bg);
+  border: none;
+  color: var(--ios-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.ios-btn-icon:hover {
+  background-color: #E5E5EA;
+}
+
+/* Segmented Control */
+.ios-segment-control {
+  display: flex;
+  background-color: #E5E5EA;
+  padding: 2px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+.ios-segment-control input {
+  display: none;
+}
+
+.ios-segment-control label {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 6px;
+  color: var(--ios-text-secondary);
+  transition: all 0.2s;
+}
+
+.ios-segment-control input:checked+label {
+  background-color: white;
+  color: var(--ios-text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Lists (Sentences & Prompts) */
+.ios-scroll-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ios-border);
+  margin-top: 0.5rem;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--ios-border);
+  font-size: 0.95rem;
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.item-actions {
+  display: flex;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.list-item:hover .item-actions {
+  opacity: 1;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  color: var(--ios-text-secondary);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.action-btn:hover {
+  color: var(--ios-blue);
+}
+
+.action-btn.delete:hover {
+  color: var(--ios-red);
+}
+
+/* Stacked Controls (AI Models) - Legacy */
+.list-row-stack {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ios-border);
+}
+
+.list-row-stack:last-child {
+  border-bottom: none;
+}
+
+.stack-header {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.stack-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.control-group label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ios-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+/* ==========================================================================
+   AI Model Cards - iOS 2025 Modern Design
+   ========================================================================== */
+.model-mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 0;
+}
+
+.model-card {
+  background: var(--glass-strong);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.model-card:hover {
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.08);
+}
+
+.model-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.model-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.model-icon i {
+  font-size: 1.25rem;
+}
+
+.model-icon.solution-icon {
+  background: rgba(255, 149, 0, 0.12);
+  color: #FF9500;
+}
+
+.model-icon.summary-icon {
+  background: rgba(0, 122, 255, 0.12);
+  color: #007AFF;
+}
+
+.model-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.model-card-title h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--settings-text);
+}
+
+.model-card-desc {
+  font-size: 0.75rem;
+  color: var(--settings-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-card-body {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--settings-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.select-wrapper {
+  position: relative;
+}
+
+.ios-select-modern {
+  width: 100%;
+  padding: 10px 36px 10px 12px;
+  border: none;
+  background: rgba(120, 120, 128, 0.08);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--settings-text);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ios-select-modern:hover {
+  background: rgba(120, 120, 128, 0.12);
+}
+
+.ios-select-modern:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+}
+
+.select-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  color: var(--settings-muted);
+  pointer-events: none;
+}
+
+.ios-input-modern {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: rgba(120, 120, 128, 0.08);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--settings-text);
+  margin-top: 8px;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ios-input-modern:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+}
+
+.ios-input-modern::placeholder {
+  color: var(--settings-muted);
+}
+
+/* Add Item Form */
+.add-item-form,
+.add-prompt-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ios-text-secondary);
+  font-weight: 600;
+}
+
+.badge-count {
+  background: #E5E5EA;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.card-footer-action {
+  margin-top: 1.5rem;
+  text-align: right;
+}
+
+/* ==================== Risk Weights Grid (iOS 2025) ==================== */
+.risk-weights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.risk-weight-card {
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    border: 1px solid var(--stroke-strong);
+    padding: 24px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.risk-weight-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.risk-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--stroke-light);
+}
+
+.header-icon-bg {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.severity-bg {
+    background: linear-gradient(135deg, #FF3B30, #FF9500);
+}
+
+.frequency-bg {
+    background: linear-gradient(135deg, #007AFF, #5856D6);
+}
+
+.header-text h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ios-text-primary);
+}
+
+.header-text p {
+    font-size: 0.9rem;
+    color: var(--ios-text-secondary);
+    margin: 0;
+}
+
+/* Risk List Group */
+.risk-list-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.risk-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ios-text-primary);
+}
+
+.item-subtitle {
+    font-size: 0.8rem;
+    color: var(--ios-text-secondary);
+}
+
+/* Stepper Control */
+.stepper-control {
+    display: flex;
+    align-items: center;
+    background: rgba(118, 118, 128, 0.12);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.stepper-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ios-text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.stepper-btn:active {
+    transform: scale(0.9);
+    background: #f0f0f0;
+}
+
+.stepper-btn:hover {
+    background: #fafafa;
+}
+
+.value-display {
+    width: 72px;
+    min-width: 72px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ios-text-primary);
+}
+
+.weight-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ios-text-primary);
+    padding: 0;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.weight-input::-webkit-outer-spin-button,
+.weight-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.weight-input:focus {
+    outline: none;
+}
+
+@media (max-width: 768px) {
+    .risk-weights-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==================== Toast Notification ==================== */
+.settings-toast-container {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    pointer-events: none;
+}
+
+@keyframes toastSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

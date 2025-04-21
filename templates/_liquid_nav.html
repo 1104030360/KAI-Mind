@@ -1,0 +1,52 @@
+<nav class="glass-nav">
+  <div class="nav-brand">
+    <span class="nav-logo">KAI</span>
+    <span class="nav-title">Mind</span>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="glass-link" title="首頁">
+      <i class="fa-solid fa-house"></i>
+      <span>首頁</span>
+    </a>
+    <a href="/main" class="glass-link" title="上傳">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>上傳</span>
+    </a>
+    <a href="/result" class="glass-link" title="結果">
+      <i class="fa-solid fa-chart-pie"></i>
+      <span>結果</span>
+    </a>
+    <a href="/history" class="glass-link" title="歷史">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>歷史</span>
+    </a>
+    <a href="/generate_cluster" class="glass-link" title="分群">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>分群</span>
+    </a>
+    <a href="/manual_input" class="glass-link" title="語句">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>語句</span>
+    </a>
+    <a href="/system_settings" class="glass-link" title="系統設定">
+      <i class="fa-solid fa-gear"></i>
+      <span>設定</span>
+    </a>
+    <a href="/chat" class="glass-link" title="Helpdesk">
+      <i class="fa-solid fa-headset"></i>
+      <span>客服</span>
+    </a>
+  </div>
+</nav>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const current = window.location.pathname.replace(/\/$/, '') || '/';
+    document.querySelectorAll('.glass-link').forEach(link => {
+      const target = (link.getAttribute('href') || '').replace(/\/$/, '') || '/';
+      // Handle root path: '/' matches Home link, '/main' matches Upload link
+      if (target === current) {
+        link.classList.add('active');
+      }
+    });
+  });
+</script>

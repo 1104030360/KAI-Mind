@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Check - KAI Mind</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Status Page Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/status.css') }}">
+</head>
+<body>
+    <!-- ==================== Liquid Background (same as other pages) ==================== -->
+    <div class="liquid-blobs" aria-hidden="true">
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+        <div class="liquid-blob"></div>
+    </div>
+
+    <!-- ==================== Main Container ==================== -->
+    <main class="status-container">
+        <!-- Glass Card -->
+        <div class="glass-card status-card">
+            <!-- Header Section -->
+            <div class="header-section">
+                <div class="header-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h1 class="header-title">系統狀態檢查</h1>
+                <p class="header-subtitle">System Health Check</p>
+            </div>
+
+            <!-- Check Sections Container -->
+            <div class="checks-container">
+                <!-- Initialization Section -->
+                <div class="check-section" id="initSection">
+                    <div class="section-header">
+                        <span class="section-icon"><i class="fa-solid fa-rocket"></i></span>
+                        <span class="section-title">初始化狀態</span>
+                        <span class="section-subtitle">Initialization</span>
+                    </div>
+                    <div class="check-items" id="initItems">
+                        <div class="check-item" data-check="config">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">設定檔載入</span>
+                                <span class="check-label">Config Loading</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                        <div class="check-item" data-check="directories">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">目錄建立</span>
+                                <span class="check-label">Directories</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                        <div class="check-item" data-check="cache_cleanup">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">快取清理</span>
+                                <span class="check-label">Cache Cleanup</span>
+                            </div>
+                            <div class="check-badge optional">選用</div>
+                        </div>
+                        <div class="check-item" data-check="blueprints">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">API 路由註冊</span>
+                                <span class="check-label">API Routes</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environment Section -->
+                <div class="check-section" id="envSection">
+                    <div class="section-header">
+                        <span class="section-icon"><i class="fa-solid fa-server"></i></span>
+                        <span class="section-title">環境狀態</span>
+                        <span class="section-subtitle">Environment</span>
+                    </div>
+                    <div class="check-items" id="envItems">
+                        <div class="check-item" data-check="flask">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">Flask 服務</span>
+                                <span class="check-label">Backend</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                        <div class="check-item" data-check="database">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">資料庫連線</span>
+                                <span class="check-label">Database</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                        <div class="check-item" data-check="knowledge_base">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">知識庫</span>
+                                <span class="check-label">Knowledge Base</span>
+                            </div>
+                            <div class="check-badge optional">選用</div>
+                        </div>
+                        <div class="check-item" data-check="ai_service">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">AI 服務</span>
+                                <span class="check-label">AI Service</span>
+                            </div>
+                            <div class="check-badge optional">選用</div>
+                        </div>
+                        <div class="check-item" data-check="storage">
+                            <div class="check-status pending">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            </div>
+                            <div class="check-info">
+                                <span class="check-name">儲存空間</span>
+                                <span class="check-label">Storage</span>
+                            </div>
+                            <div class="check-badge required">必要</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section" id="summarySection">
+                <div class="summary-message" id="summaryMessage">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <span>正在檢查系統狀態...</span>
+                </div>
+            </div>
+
+            <!-- Action Section -->
+            <div class="action-section" id="actionSection">
+                <!-- Buttons will be dynamically inserted here -->
+            </div>
+
+            <!-- Back Link -->
+            <div class="back-link">
+                <a href="/" class="link-button">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>返回首頁</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Status Page Script -->
+    <script src="{{ url_for('static', filename='js/status.js') }}"></script>
+
+    <!-- Liquid Background Animation (same as other pages) -->
+    <script src="{{ url_for('static', filename='js/liquid_background.js') }}"></script>
+</body>
+</html>
