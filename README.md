@@ -414,28 +414,6 @@ tests/
 
 ---
 
-## 貢獻指南
-
-歡迎貢獻！請遵循以下步驟：
-
-1. Fork 此專案
-2. 建立功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交變更 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送分支 (`git push origin feature/AmazingFeature`)
-5. 開啟 Pull Request
-
-**開發前請確保：**
-
-```bash
-# 執行服務測試
-python run_analysis.py
-
-# 執行單元測試
-pytest -q
-```
-
----
-
 <div align="center">
 
 **Made with ❤️ by Timmy**
